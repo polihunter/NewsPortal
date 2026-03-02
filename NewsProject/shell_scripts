@@ -1,0 +1,79 @@
+from news.models import Author, Post, Category, PostCategory, Comment
+from django.conf import settings
+
+us1 = Author.objects.create(rating = 1, user_id = 1) #автор
+
+us2 = User.objects.create_user('Morkovka') #пользователь
+us3 = User.objects.create_user('PetrI') #второй пользователь
+us4 = User.objects.create_user('IvanZolotoy') #третий пользователь
+
+Author.objects.create(user=User.objects.get(id=2), rating=0) #юзер PetrI стал автором
+Author.objects.create(user=User.objects.get(id=3), rating=0) #иван золотой тоже автор
+
+#все категории
+Category.objects.create(category_name = 'Автобусы Майкопа')
+Category.objects.create(category_name = 'Занавески')
+Category.objects.create(category_name = 'Космос')
+Category.objects.create(category_name = 'Домашние мини-пигги')
+
+#добавлние 2 статьи и 1 новость
+post = Post.objects.create(post_type = 'article', heading_choice = 'чем кормить мини-пигга?', text_choice = 'мини-пигга
+ можно кормить морковкой и капустой, но они больше всего предпочитают орехи. Они их едят, чтобы было у них было много
+ сил для игр.', rating = 5, author_id = 2)
+PostCategory.objects.create(
+...     post=post,
+...     category_id=4
+... ) #статья 1
+
+post = Post.objects.create(post_type = 'article', heading_choice = 'какие занавески повесить в гостиную?', text_choice = 'Всё
+зависит от вкуса. Если у вас гостиная в темных тонах, то следует повесить в этих же тонах или светлее, можно выбрать с
+любым принтом', rating = 4, author_id = 4)
+PostCategory.objects.create(post=post, category_id=2) #статья 2
+
+post = Post.objects.create(post_type = 'news', heading_choice = 'Новости: У Сатурна пропало кольцо!', text_choice = 'Российские учёные заметили потемнение в небе, изучив данное событие, они обнаружили отслоение кольца от планеты Сатурн! Просьба не паниковать, в космос уже направлена замена', rating = 3, author_id = 3)
+PostCategory.objects.create(post=post, category_id=3) #новость
+
+#комментарии
+Comment.objects.create(text = 'ого класс буду знать', post_id = 1, user_id = 3)
+Comment.objects.create(text = 'какой ужас!', post_id = 3, user_id = 2)
+Comment.objects.create(text = 'я вообще не люблю занавески, они не красивые', post_id = 2, rating = -2, user_id = 2)
+Comment.objects.create(text = 'урааааа!!!!', post_id = 3, rating = -10, user_id = 1)
+
+#лайк и дизлайк
+post = Post.objects.get(id=1)
+post.like()
+
+com = Comment.objects.get(id=3)
+com.dislike()
+
+#обновление рейтинга автора
+author = Author.objects.get(id=2)
+author.update_rating()
+
+#9 задание
+best = Author.objects.order_by('-rating').values('user__username', 'rating').first()
+print(f"Username: {best['user__username']}")
+print(f"Rating: {best['rating']}")
+
+#10 задание
+best_post = Post.objects.order_by('-rating').first()
+print("=" * 50)
+print("ЛУЧШАЯ СТАТЬЯ")
+print("=" * 50)
+print(f"Дата добавления: {best_post.datetime_did}")
+print(f"Автор: {best_post.author.user.username}")
+print(f"Рейтинг: {best_post.rating}")
+print(f"Заголовок: {best_post.heading_choice}")
+print(f"Превью: {best_post.preview()}")
+
+#11 задание
+best_post = Post.objects.order_by('-rating').first()
+comments = best_post.comments.all()
+print(f"Комментарии к статье: {best_post.heading_choice}")
+print("=" * 50)
+for comment in comments:
+    print(f"{comment.datetime_did}")
+    print(f"{comment.user.username}")
+    print(f"{comment.rating}")
+    print(f"{comment.text}")
+    print("-" * 40)
